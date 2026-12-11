@@ -558,18 +558,20 @@ const FREE_EMAIL_DOMAINS = [
 /* =============================================================================
    PRICING \u2014 single source of truth
    Built from the 2025 pricing sheet:
-     CENST $500 | CEST $1,750-$3,250 | EA $3,500
+     CENST $500 | CEST $1,750-$3,250 | EA (added on top of CEST) $1,750-$3,250
+     An EA always requires a CEST, so EA-level quotes list CEST + EA.
      Phase I ESA $2,800-$4,000 | Limited ESA $1,250-$1,750
    The Phase I or Limited ESA is REQUIRED to address the contamination
    section of any CEST or EA review (HUD compliance).
    ========================================================================== */
 
 const PRICE_REVIEW = {
-  CENST: 500,
-  EA:    3500
+  CENST: 500
 };
 const PRICE_CEST_MIN = 1750;
 const PRICE_CEST_MAX = 3250;
+const PRICE_EA_MIN = 1750;   // EA add-on (always quoted together with the CEST)
+const PRICE_EA_MAX = 3250;
 const PRICE_PHASE_I_MIN = 2800;
 const PRICE_PHASE_I_MAX = 4000;
 const PRICE_LIMITED_ESA_MIN = 1250;
@@ -695,10 +697,11 @@ function buildQuote(det, d) {
     ]);
   }
 
-  // CEST or EA \u2014 review fee + REQUIRED ESA component
-  const reviewName  = det.key === 'EA' ? "HUD Environmental Review with EA (NEPA)" : "HUD Environmental Review (CEST)";
+  // CEST or EA \u2014 review fee(s) + REQUIRED ESA component.
+  // An EA always requires a CEST, so EA-level quotes list CEST + EA as two lines.
+  const reviewName  = "HUD Environmental Review (CEST)";
   const reviewNote  = det.key === 'EA'
-    ? "Includes related-laws compliance and EA documentation."
+    ? "Required for every EA \u2014 covers the related-laws compliance factors (24 CFR \u00A758.5 and \u00A758.6)."
     : "Includes Tier 1 area-wide review where applicable.";
 
   const sf = isSingleFamily(d);
@@ -721,9 +724,18 @@ function buildQuote(det, d) {
     };
   }
 
-  const reviewComponent = det.key === 'EA'
-    ? { name: reviewName, amount: PRICE_REVIEW.EA, amountDisplay: fmt$(PRICE_REVIEW.EA), note: reviewNote }
-    : { name: reviewName, amountMin: PRICE_CEST_MIN, amountMax: PRICE_CEST_MAX, amountDisplay: fmt$(PRICE_CEST_MIN) + " – " + fmt$(PRICE_CEST_MAX), note: reviewNote };
+  const reviewComponent = { name: reviewName, amountMin: PRICE_CEST_MIN, amountMax: PRICE_CEST_MAX, amountDisplay: fmt$(PRICE_CEST_MIN) + " \u2013 " + fmt$(PRICE_CEST_MAX), note: reviewNote };
+
+  if (det.key === 'EA') {
+    const eaComponent = {
+      name: "+ HUD Environmental Assessment (EA / NEPA)",
+      amountMin: PRICE_EA_MIN,
+      amountMax: PRICE_EA_MAX,
+      amountDisplay: fmt$(PRICE_EA_MIN) + " \u2013 " + fmt$(PRICE_EA_MAX),
+      note: "Additional EA factors under 24 CFR \u00A758.36: Land Development, Socioeconomic, Community Facilities, Natural Features and Climate/Energy."
+    };
+    return summarize([ reviewComponent, eaComponent, esaComponent ]);
+  }
 
   return summarize([ reviewComponent, esaComponent ]);
 }
