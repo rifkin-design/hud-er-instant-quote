@@ -389,6 +389,7 @@
         <optgroup label="New construction or significant change">
           <option value="new_construction_sf">New construction &mdash; single-family</option>
           <option value="new_construction_mf">New construction &mdash; multifamily</option>
+          <option value="new_construction_nonres">New construction &mdash; non-residential building</option>
           <option value="new_construction_public">New construction &mdash; public facility / infrastructure</option>
           <option value="acquisition_vacant_for_construction">Acquisition of vacant land for future construction</option>
           <option value="demolition">Demolition</option>
@@ -652,6 +653,7 @@ const ACTIVITY_LABELS = {
   rehab_public_facility: "Rehab/improvement of an existing public facility",
   new_construction_sf: "New construction — single-family",
   new_construction_mf: "New construction — multifamily",
+  new_construction_nonres: "New construction — non-residential building",
   new_construction_public: "New construction — public facility / infrastructure",
   acquisition_vacant_for_construction: "Acquisition of vacant land for future construction",
   demolition: "Demolition",
@@ -803,7 +805,7 @@ function determineLevel(d) {
     // 'other' = 5+ units not meeting scattered-site criteria \u2192 EA
     return { level: "EA", cite: "24 CFR \u00A758.36", explain: "Projects of 5 or more dwelling units that do not meet the scattered-site criteria of \u00A758.35(a)(4) (sites must be more than 2,000 feet apart with no more than 4 units per site) require a full Environmental Assessment under NEPA.", key: "EA" };
   }
-  if (['new_construction_mf','new_construction_public','acquisition_vacant_for_construction','demolition','change_of_use'].includes(a)) {
+  if (['new_construction_mf','new_construction_nonres','new_construction_public','acquisition_vacant_for_construction','demolition','change_of_use'].includes(a)) {
     return { level: "EA", cite: "24 CFR \u00A758.36", explain: "New construction, demolition, or change-of-use projects typically require a full Environmental Assessment under NEPA.", key: "EA" };
   }
   return { level: "Consultation needed", cite: "24 CFR Part 58", explain: "Your project profile needs a brief consultation before we can finalize the level.", key: "CONSULT" };
